@@ -201,10 +201,10 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
 
       {data && !incidentsOnly && (
         <>
-          <div className="sx-hero">
+          <div className="sx-hero sx-command-hero">
             <div className="sx-eyebrow">LIVE OPERATIONS / SIMULATED ENVIRONMENT</div>
-            <h1>Storage Control Room</h1>
-            <p>See what is working, find problems, and test how the system responds to a failed backup.</p>
+            <h1>Infrastructure Command Center</h1>
+            <p>Monitor simulated storage health, investigate active incidents, and validate recovery workflows from one operational workspace.</p>
             <div className="sx-hero-status">
               <span className={"sx-dot " + (problemCount ? "sx-dot-red" : "sx-dot-green")} />
               {problemCount
@@ -213,7 +213,7 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
             </div>
           </div>
 
-          <div className="sx-stats">
+          <div className="sx-stats sx-command-stats">
             <div className="sx-stat">
               <span>Storage systems</span>
               <strong>{data.nodes.length}</strong>
@@ -239,7 +239,7 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
           <div className="sx-section-heading">
             <div>
               <span className="sx-kicker">01 / MONITOR</span>
-              <h2>Your storage systems</h2>
+              <h2>Storage infrastructure</h2>
               <p>Each card shows the most recently recorded health of one simulated system.</p>
             </div>
             <a className="sx-text-link" href="http://localhost:3000/d/infrasight-storage"
@@ -248,9 +248,9 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
             </a>
           </div>
 
-          <div className="sx-nodes">
+          <div className="sx-nodes sx-command-nodes">
             {data.nodes.map((item, index) => (
-              <article className="sx-node" key={item.id}>
+              <article className="sx-node sx-command-node" key={item.id}>
                 <div className="sx-node-top">
                   <div className="sx-node-icon">?</div>
                   <span className={"sx-pill " +
@@ -295,7 +295,7 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
           </div>
 
           {nodePanelOpen && selectedNodeRecord && (
-            <section className="sx-command-panel" aria-label="Selected storage node details">
+            <section className="sx-command-panel sx-command-detail" aria-label="Selected storage node details">
               <div className="sx-mini-heading">02 / SELECTED NODE · ACTION CENTER</div>
               <h2>{selectedNodeRecord.node_key}</h2>
               <p>Last recorded health: <strong>{selectedNodeRecord.health}</strong> · Last observed: <SRETime value={selectedNodeRecord.observed_at} /></p>

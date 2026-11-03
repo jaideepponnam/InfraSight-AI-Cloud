@@ -6,3 +6,117 @@
 .sx-command-panel p { margin:8px 0 16px; line-height:1.6; }
 .sx-action-link { border:0; background:none; padding:0; color:#78a9ff; font:inherit; cursor:pointer; text-decoration:underline; text-align:left; }
 #sx-scenario-form { scroll-margin-top:24px; }
+
+
+/* INFRASIGHT_CARBON_LIGHT_FINAL_V1 */
+
+.sx-command-hero {
+  background: #ffffff;
+  color: #161616;
+  border: 1px solid #e0e0e0;
+  border-left: 5px solid #0f62fe;
+  border-radius: 0;
+  padding: 36px 40px;
+  box-shadow: none;
+}
+
+.sx-command-hero .sx-eyebrow {
+  color: #0f62fe;
+  letter-spacing: 1.5px;
+}
+
+.sx-command-hero h1 {
+  color: #161616;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 600;
+}
+
+.sx-command-hero > p {
+  color: #525252;
+  max-width: 780px;
+}
+
+.sx-command-hero .sx-hero-status {
+  background: #f4f4f4;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  color: #161616;
+}
+
+.sx-command-stats {
+  gap: 1px;
+  background: #e0e0e0;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 32px;
+}
+
+.sx-command-stats .sx-stat {
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+  padding: 24px;
+  min-height: 140px;
+}
+
+.sx-command-stats .sx-stat strong {
+  font-size: 38px;
+  font-weight: 600;
+}
+
+.sx-command-nodes {
+  gap: 16px;
+}
+
+.sx-command-node {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  padding: 24px;
+  box-shadow: none;
+}
+
+.sx-command-node:hover {
+  border-color: #0f62fe;
+}
+
+.sx-command-node .sx-pill {
+  border-radius: 0;
+}
+
+.sx-command-node .sx-inspect-button {
+  border: 1px solid #0f62fe;
+  background: #ffffff;
+  color: #0f62fe;
+  border-radius: 0;
+  min-height: 44px;
+}
+
+.sx-command-node .sx-inspect-button:hover {
+  background: #edf5ff;
+}
+
+.sx-command-detail {
+  background: #f4f7fb;
+  border: 1px solid #0f62fe;
+  border-left: 5px solid #0f62fe;
+  border-radius: 0;
+  padding: 28px;
+}
+
+.sx-command-detail h2 {
+  color: #161616;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .sx-command-hero {
+    padding: 24px;
+  }
+
+  .sx-command-detail {
+    padding: 20px;
+  }
+}
+
+/* END INFRASIGHT_CARBON_LIGHT_FINAL_V1 */
