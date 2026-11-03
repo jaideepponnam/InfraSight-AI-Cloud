@@ -1,6 +1,9 @@
 """Authenticated storage views, admin actions and strictly local public demonstration."""
 
 from typing import Annotated
+from collections import deque
+from threading import Lock
+from time import monotonic
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -60,6 +63,43 @@ def require_local_demo(request: Request):
         raise SREError("STORAGE_PUBLIC_DEMO_DISABLED", 403)
 
 
+
+# INFRASIGHT_PUBLIC_CLOUD_DEMO_V1
+# Public actions are limited to deterministic simulated storage operations.
+_public_lock = Lock()
+_public_minute = deque()
+_public_day = deque()
+
+
+def require_public_cloud_demo(request: Request):
+    settings = request.app.state.settings
+
+    if (
+        settings.app_env != "production"
+        or not settings.storage_simulation_enabled
+        or not settings.storage_public_demo_enabled
+    ):
+        raise SREError("STORAGE_PUBLIC_DEMO_DISABLED", 403)
+
+    origin = request.headers.get("origin")
+    if not origin or origin not in settings.cors_allowed_origins:
+        raise SREError("STORAGE_PUBLIC_ORIGIN_DENIED", 403)
+
+    now = monotonic()
+
+    with _public_lock:
+        while _public_minute and now - _public_minute[0] >= 60:
+            _public_minute.popleft()
+        while _public_day and now - _public_day[0] >= 86400:
+            _public_day.popleft()
+
+        if len(_public_minute) >= 12 or len(_public_day) >= 120:
+            raise SREError("STORAGE_PUBLIC_RATE_LIMIT", 429)
+
+        _public_minute.append(now)
+        _public_day.append(now)
+
+
 def no_query(request: Request):
     if request.query_params:
         raise SREError("STORAGE_PARAMETERS_NOT_ALLOWED", 422)
@@ -78,6 +118,7 @@ Writes = Annotated[StorageService, Depends(mutations)]
 feature = [Depends(enabled)]
 admin = [Depends(require_admin), Depends(enabled), Depends(no_query)]
 demo = [Depends(enabled), Depends(require_local_demo), Depends(no_query)]
+public_demo = [Depends(enabled), Depends(require_public_cloud_demo), Depends(no_query)]
 
 
 def envelope(request, data):
@@ -103,7 +144,7 @@ def verification_context(request: Request):
 @router.get("/overview", dependencies=feature)
 def overview(request: Request, service: Reads, limit: int = Query(default=20, ge=1, le=50)):
     return envelope(
-        request, {**service.summary(limit), "local_controls_enabled": local_controls(request)}
+        request, {**service.summary(limit), "local_controls_enabled": local_controls(request) or (request.app.state.settings.app_env == "production" and request.app.state.settings.storage_public_demo_enabled)}
     )
 
 
@@ -130,11 +171,13 @@ def runbook(runbook_id: str, request: Request, service: Reads):
 
 @router.post("/scenarios", dependencies=admin)
 @router.post("/demo/scenarios", dependencies=demo)
+@router.post("/public/scenarios", dependencies=public_demo)
 def scenario(body: ScenarioRequest, request: Request, service: Writes):
     return envelope(request, service.inject(body, UUID(request.state.request_id)))
 
 
 @router.post("/incidents/{incident_id}/remediate", dependencies=admin)
 @router.post("/demo/incidents/{incident_id}/remediate", dependencies=demo)
+@router.post("/public/incidents/{incident_id}/remediate", dependencies=public_demo)
 def remediate(incident_id: UUID, body: RemediationRequest, request: Request, service: Writes):
     return envelope(request, service.remediate(incident_id, body, UUID(request.state.request_id)))

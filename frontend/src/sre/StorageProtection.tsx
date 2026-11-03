@@ -2,7 +2,7 @@ import "./StorageExperience.css";
 import "./StorageCommandCenter.css";
 import { useEffect, useRef, useState } from "react";
 import { Button, InlineNotification, Select, SelectItem } from "@carbon/react";
-import { APIClient, APIError, hasStorageOperatorKey, setStorageOperatorKey } from "../api";
+import { APIClient, APIError } from "../api";
 import { asAPIError, SREProblem, SRETime, useRead } from "./shared";
 import { STORAGE_FAILURES, type RecoveryOutcome, type StorageFailure } from "./storage";
 
@@ -38,8 +38,6 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
   const [node, setNode] = useState("sim-storage-01");
   const [outcome, setOutcome] = useState<RecoveryOutcome>("SUCCESS");
   const [busy, setBusy] = useState(false);
-  const [operatorUnlocked, setOperatorUnlocked] = useState(hasStorageOperatorKey());
-  const [operatorInput, setOperatorInput] = useState("");
   const [problem, setProblem] = useState<APIError>();
   const [pending, setPending] = useState<{ key: string; signature: string }>();
   const overview = useRead(() => client.storageOverview(), [client, refresh, revision]);
@@ -66,7 +64,7 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
     }
   }, [incidentsOnly, selected, initialIncidentId, overview.data, revision]);
 
-  const controls = data?.local_controls_enabled === true || operatorUnlocked;
+  const controls = Boolean(data?.local_controls_enabled);
 
   // INFRASIGHT_NODE_INCIDENT_GUARD_V1
   const activeByNode = new Map(
@@ -190,55 +188,6 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
         </button>
       </div>
 
-      {data && !data.local_controls_enabled && (
-        <div className="sx-panel" aria-label="Operator access">
-          <div className="sx-mini-heading">OPERATOR ACCESS</div>
-          <h3>{operatorUnlocked ? "Simulation controls unlocked" : "Unlock cloud simulation"}</h3>
-          <p>
-            {operatorUnlocked
-              ? "Admin authorization will be checked by the backend for every simulation action."
-              : "Enter your existing Render API_ADMIN_KEY to enable incident creation and recovery."}
-          </p>
-          {!operatorUnlocked ? (
-            <form onSubmit={event => {
-              event.preventDefault();
-              if (!operatorInput.trim()) return;
-              setStorageOperatorKey(operatorInput);
-              setOperatorInput("");
-              setOperatorUnlocked(true);
-            }}>
-              <label htmlFor="sx-operator-key">Operator admin key</label>
-              <input
-                id="sx-operator-key"
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                value={operatorInput}
-                onChange={event => setOperatorInput(event.target.value)}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  maxWidth: 420,
-                  padding: 12,
-                  marginTop: 8,
-                  marginBottom: 12
-                }}
-              />
-              <Button type="submit" disabled={!operatorInput.trim()}>
-                Unlock simulation controls
-              </Button>
-            </form>
-          ) : (
-            <Button kind="secondary" disabled={busy} onClick={() => {
-              setStorageOperatorKey("");
-              setOperatorInput("");
-              setOperatorUnlocked(false);
-            }}>
-              Lock simulation controls
-            </Button>
-          )}
-        </div>
-      )}
       {overview.loading && <div className="sx-loading">Loading storage information...</div>}
 
       {overview.error && (
@@ -712,7 +661,7 @@ export function StorageProtection({ client, refresh, incidentsOnly = false, init
             ? "Another active operation conflicts with this request. Review the latest incident state."
             : problem.status === 429
             ? "A retry or simulation limit was reached. Review the incident history."
-            : (problem.status === 401 ? "The operator admin key was rejected. Check the key in Render and unlock again." : "Check the backend connection and operator permissions.")}
+            : "Check the public demo availability or try again later."}
         />
       )}
     </section>
