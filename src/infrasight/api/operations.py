@@ -133,7 +133,7 @@ class OperationsService:
     def demo_trigger(self):
         # No client-selected source, settings, cursor, or window reaches this path.
         maximum = min(
-            120, self.settings.etl_max_window_seconds, self.settings.etl_api_max_window_seconds
+            600, self.settings.etl_max_window_seconds, self.settings.etl_api_max_window_seconds
         )
         interval = self.settings.telemetry_interval_seconds
         if interval > maximum:
