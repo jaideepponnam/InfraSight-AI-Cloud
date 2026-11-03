@@ -1,0 +1,8 @@
+/* Storage workflow controls: scoped to StorageProtection only. */
+.sx-inspect-button { display:block; width:100%; margin:12px 0 8px; padding:10px 12px; border:1px solid #78a9ff; background:transparent; color:inherit; font:inherit; font-weight:600; cursor:pointer; text-align:center; }
+.sx-inspect-button:hover,.sx-inspect-button[aria-pressed="true"] { background:rgba(120,169,255,.15); }
+.sx-command-panel { margin:22px 0; padding:24px; border:2px solid #78a9ff; background:rgba(120,169,255,.06); }
+.sx-command-panel h2 { margin:8px 0 12px; }
+.sx-command-panel p { margin:8px 0 16px; line-height:1.6; }
+.sx-action-link { border:0; background:none; padding:0; color:#78a9ff; font:inherit; cursor:pointer; text-decoration:underline; text-align:left; }
+#sx-scenario-form { scroll-margin-top:24px; }
