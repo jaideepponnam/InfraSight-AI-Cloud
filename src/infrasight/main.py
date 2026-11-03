@@ -28,6 +28,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_database_engine(settings)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
+        if settings.storage_simulation_enabled:
+            from infrasight.storage.service import StorageService
+
+            storage_service = StorageService(engine)
+            with storage_service.transaction() as session:
+                storage_service.initialize(session)
         logger.info("application_started", environment=settings.app_env)
         try:
             yield
