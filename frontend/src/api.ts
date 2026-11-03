@@ -119,6 +119,18 @@ export function resolveAPIBase(raw: string, production: boolean): string {
   return url.origin;
 }
 
+
+// INFRASIGHT_CLOUD_OPERATOR_V1
+// Session-memory only. Never persist or embed the admin key.
+let storageOperatorKey = "";
+
+export function setStorageOperatorKey(value: string): void {
+  storageOperatorKey = value.trim();
+}
+
+export function hasStorageOperatorKey(): boolean {
+  return storageOperatorKey.length > 0;
+}
 export class APIClient {
   constructor(
     private key = import.meta.env.VITE_API_READ_KEY || "",
@@ -127,14 +139,14 @@ export class APIClient {
       import.meta.env.PROD,
     ),
   ) {}
-  async request<T>(path: string, body?: unknown, shape: "ai" | "envelope" = body ? "ai" : "envelope"): Promise<T> {
+  async request<T>(path: string, body?: unknown, shape: "ai" | "envelope" = body ? "ai" : "envelope", adminKey?: string): Promise<T> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), body ? 70000 : 15000);
     try {
       const response = await fetch(this.baseURL + "/api/v1/" + path, {
         method: body ? "POST" : "GET",
         headers: {
-          "X-API-Key": this.key,
+          "X-API-Key": this.key, ...((adminKey && path.startsWith("storage/")) ? { "X-Admin-Key": adminKey } : {}),
           ...(body ? { "Content-Type": "application/json" } : {}),
         },
         ...(body ? { body: JSON.stringify(body) } : {}),
@@ -189,12 +201,12 @@ export class APIClient {
     return result;
   }
   async storageScenario(body: { node_key: string; failure_category: StorageFailure; recovery_outcome: RecoveryOutcome; idempotency_key: string }) {
-    const result = await this.request<SREEnvelope<{ incident: StorageIncident }>>("storage/demo/scenarios", body, "envelope");
+    const result = await this.request<SREEnvelope<{ incident: StorageIncident }>>("storage/" + (hasStorageOperatorKey() ? "" : "demo/") + "scenarios", body, "envelope", hasStorageOperatorKey() ? storageOperatorKey : undefined);
     if (!isStorageIncident(result.data.incident)) throw new APIError(502);
     return result;
   }
   storageRemediate(id: string, key: string) {
-    return this.request<SREEnvelope<unknown>>("storage/demo/incidents/" + resourceId(id) + "/remediate", { idempotency_key: key }, "envelope");
+    return this.request<SREEnvelope<unknown>>("storage/" + (hasStorageOperatorKey() ? "" : "demo/") + "incidents/" + resourceId(id) + "/remediate", { idempotency_key: key }, "envelope", hasStorageOperatorKey() ? storageOperatorKey : undefined);
   }
   averageHealth(context: Context) {
     return this.request<Envelope<AverageHealth[]>>("analytics/average-health?" + query(context));
